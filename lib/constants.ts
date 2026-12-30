@@ -9,4 +9,4 @@ export const LINE_COLORS: Record<string, { bg: string; text: string; name: strin
 }
 
 // How many arrivals to show per direction
-export const MAX_ARRIVALS = 4
+export const MAX_ARRIVALS = 5
