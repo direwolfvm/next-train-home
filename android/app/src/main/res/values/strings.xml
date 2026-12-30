@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Next Train Home</string>
+    <string name="offline_title">Can\'t reach Next Train Home</string>
+    <string name="offline_body">Check the Wi-Fi connection. The app tries again on its own every 15 seconds and as soon as the network comes back.</string>
+    <string name="offline_retry">Try again</string>
+</resources>
