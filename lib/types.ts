@@ -86,6 +86,8 @@ export interface GtfsArrival {
 export interface WmataStation {
   Code: string
   Name: string
+  Lat?: number
+  Lon?: number
   LineCode1: string
   LineCode2: string | null
   LineCode3: string | null

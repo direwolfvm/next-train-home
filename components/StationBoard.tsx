@@ -108,7 +108,7 @@ export default function StationBoard({
   const multiDir = config.directions.length > 1
 
   return (
-    <div className={compact ? 'space-y-2' : 'space-y-5'}>
+    <div className={compact ? 'space-y-2' : 'space-y-4'}>
       {/* Station header */}
       <div className="flex items-start justify-between">
         <div>
