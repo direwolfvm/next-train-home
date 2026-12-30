@@ -17,6 +17,8 @@ import { calcInstantFrequency, addSnapshot, deriveFrequencyStats } from '@/lib/f
 import { filterDirection } from '@/lib/trainFilter'
 import { loadSettings } from '@/lib/settings'
 import StationBoard from '@/components/StationBoard'
+import WeatherPanel from '@/components/WeatherPanel'
+import { DEFAULT_COORDS } from '@/lib/weather'
 
 const POLL_INTERVAL_MS = 30_000
 
@@ -175,15 +177,24 @@ export default function Page() {
 
   // Station code → name map for resolving GTFS-RT destination codes
   const [stationMap, setStationMap] = useState<Record<string, string>>({})
+  // Station code → coordinates, for the weather panel
+  // null until the station list has loaded (or failed), so the weather panel
+  // makes one request for the right place instead of a throwaway first one.
+  const [stationCoords, setStationCoords] = useState<Record<string, { lat: number; lon: number }> | null>(null)
   useEffect(() => {
     fetch('/api/stations')
       .then(r => r.json())
       .then(data => {
         const map: Record<string, string> = {}
-        for (const s of (data.Stations ?? []) as WmataStation[]) map[s.Code] = s.Name
+        const coords: Record<string, { lat: number; lon: number }> = {}
+        for (const s of (data.Stations ?? []) as WmataStation[]) {
+          map[s.Code] = s.Name
+          if (typeof s.Lat === 'number' && typeof s.Lon === 'number') coords[s.Code] = { lat: s.Lat, lon: s.Lon }
+        }
         setStationMap(map)
+        setStationCoords(coords)
       })
-      .catch(() => {})
+      .catch(() => setStationCoords({}))
   }, [])
 
   const fetchPredictions = useCallback(async (stationCode: string): Promise<TrainPrediction[]> => {
@@ -289,6 +300,9 @@ export default function Page() {
     freqStatsByKey[`${settings.work.stationCode}:${i}`] ?? {}
   )
 
+  const activeConfig = settings[activeStation]
+  const weatherCoords = stationCoords ? (stationCoords[activeConfig.stationCode] ?? DEFAULT_COORDS) : null
+
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950">
       {/* Header bar */}
@@ -378,7 +392,7 @@ export default function Page() {
       </header>
 
       {/* Main content */}
-      <main className="max-w-2xl mx-auto px-4 py-6">
+      <main className="max-w-2xl mx-auto px-4 py-4">
         {activeStation === 'home' ? (
           <StationBoard
             config={settings.home}
@@ -405,9 +419,15 @@ export default function Page() {
           />
         )}
 
-        <footer className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800/60">
+        {weatherCoords && (
+          <div className="mt-4">
+            <WeatherPanel lat={weatherCoords.lat} lon={weatherCoords.lon} place={activeConfig.stationName} />
+          </div>
+        )}
+
+        <footer className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/60">
           <div className="flex items-center justify-between text-xs text-slate-400 dark:text-slate-700">
-            <p>Powered by WMATA API · Refreshes every 30s</p>
+            <p>Trains: WMATA API, every 30s · Weather: Open-Meteo, every 15 min</p>
             <p>NextTrainHome</p>
           </div>
         </footer>

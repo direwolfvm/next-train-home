@@ -72,7 +72,7 @@ export default function TrainTable({ trains, walkingMinutes, emptyMessage, compa
     )
   }
 
-  const rowPy = compact ? 'py-1.5' : 'py-3'
+  const rowPy = compact ? 'py-1.5' : 'py-2'
   const headPb = compact ? 'pb-1' : 'pb-2'
 
   return (
@@ -107,15 +107,21 @@ export default function TrainTable({ trains, walkingMinutes, emptyMessage, compa
                 <td className={`${rowPy} pr-3`}>
                   <LineIndicator line={train.Line} />
                 </td>
-                <td className={`${rowPy} pr-4`}>
-                  <span className={missed ? 'text-slate-400 font-medium' : 'text-slate-900 dark:text-slate-100 font-medium'}>
-                    {train.DestinationName || train.Destination}
-                  </span>
-                  {train.scheduled && (
-                    <span className="ml-1.5 text-[9px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600">
-                      sched
+                {/* max-w-0 lets the cell shrink so a long name is cut with an ellipsis instead of wrapping */}
+                <td className={`${rowPy} pr-4 max-w-0`}>
+                  <div className="flex items-baseline gap-1.5">
+                    <span
+                      className={`truncate ${missed ? 'text-slate-400 font-medium' : 'text-slate-900 dark:text-slate-100 font-medium'}`}
+                      title={train.DestinationName || train.Destination}
+                    >
+                      {train.DestinationName || train.Destination}
                     </span>
-                  )}
+                    {train.scheduled && (
+                      <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600">
+                        sched
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className={`${rowPy} text-center font-mono text-slate-500 dark:text-slate-400`}>
                   {formatCars(train.Car)}
